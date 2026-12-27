@@ -40,6 +40,18 @@ bun run dev:desktop
 
 The backend listens on `127.0.0.1:3900` by default. In the studio, enter English text, choose KittenTTS and a preset voice, generate, then play or export the WAV from the take panel. Existing `OMNIVOICE_*` settings remain compatibility aliases while the imported backend is migrated; new project-owned settings use `SPEECHNEXA_*` where implemented.
 
+## Run with Docker
+
+Copy [`.env.example`](.env.example) to `.env` (git-ignored) and set a strong `OMNIVOICE_API_KEY`, then build and launch locally using [`deploy/docker-compose.yml`](deploy/docker-compose.yml) (synced with PyTorch 2.10 / CUDA 12.8 and Bun 1.5.0):
+
+```bash
+cp .env.example .env
+# Edit .env and set OMNIVOICE_API_KEY to a long random string
+docker compose --env-file .env -f deploy/docker-compose.yml --profile gpu up --build
+```
+
+Use `--profile cpu` on CPU-only hosts or `--profile rocm` for AMD ROCm hosts. Open `http://localhost:3900` after the health check passes. See [Docker install notes](docs/install/docker.md) for direct `docker run` flags, GPU passthrough, and limitations.
+
 ### API example
 
 ```bash

@@ -1,16 +1,16 @@
 # Base image for the Python/PyTorch runtime stage. The default builds the
 # CUDA variant; CI also builds a ROCm/AMD variant (issue #1165) by overriding:
-#   BASE_IMAGE=rocm/pytorch:rocm7.2.4_ubuntu24.04_py3.12_pytorch_release_2.8.0
+#   BASE_IMAGE=rocm/pytorch:rocm7.2.4_ubuntu24.04_py3.12_pytorch_release_2.10.0
 #   GPU_FLAVOR=rocm
-# Both bases ship torch/torchaudio 2.8.0 preinstalled; the dependency install
+# Both bases ship torch/torchaudio 2.10.0 preinstalled; the dependency install
 # below deliberately preserves them (see the GPU_FLAVOR guard).
-ARG BASE_IMAGE=pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime
+ARG BASE_IMAGE=pytorch/pytorch:2.10.0-cuda12.8-cudnn9-runtime
 
 # ==========================================
 # Builder Stage: Compile React Frontend
 # ==========================================
 # Keep in lockstep with package.json packageManager (tests/test_bun_toolchain_pins.py).
-FROM oven/bun:1.4.2-alpine AS frontend-builder
+FROM oven/bun:1.5.0-alpine AS frontend-builder
 WORKDIR /app
 
 # Monorepo — bun workspace with lockfile at repo root. Copy manifests first
@@ -37,6 +37,9 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV HF_HOME=/app/omnivoice_data/huggingface
+# Align persistent app data (SQLite DB, voices, outputs) with VOLUME below
+# so plain `docker run -v ...:/app/omnivoice_data` does not lose state in /root.
+ENV OMNIVOICE_DATA_DIR=/app/omnivoice_data
 # Allow bare imports (from core.config, from services.*, etc.) when
 # uvicorn is started as `backend.main:app` from WORKDIR /app.
 ENV PYTHONPATH=/app/backend
@@ -65,7 +68,8 @@ ENV UV_BREAK_SYSTEM_PACKAGES=1
 
 # Install `uv` for blazing-fast reliable pip resolution
 # (`python3 -m pip` — not every base symlinks a bare `pip` onto PATH)
-RUN python3 -m pip install --no-cache-dir uv
+# Pin uv to match electron/src/main/runtime-project.ts and CI packaging.
+RUN python3 -m pip install --no-cache-dir uv==0.14.0
 
 # Copy python packaging specs (README.md required by hatchling metadata)
 COPY pyproject.toml uv.lock README.md ./
@@ -81,16 +85,19 @@ COPY deploy/torch-constraints.txt ./deploy/torch-constraints.txt
 #
 # NOTE: `uv pip install` (without --upgrade) keeps already-installed packages
 # that satisfy the requirements, so the base image's GPU-built torch/torchaudio
-# (2.8.0, satisfying our `torch>=2.4`) survive this step instead of being
-# clobbered by PyPI's CUDA-default wheels. That property is what makes the
-# ROCm variant possible at all — the guard below pins it down.
+# (2.10.0, satisfying our `torch>=2.4` and the constraint below) survive this
+# step instead of being clobbered by PyPI's CUDA-default wheels. That property
+# is what makes the ROCm variant possible at all — the guard below pins it down.
 #
 # --constraint because `uv pip install` ignores `[tool.uv]
 # constraint-dependencies` (that is a project-API setting), so without it the
 # trio resolves on its bare lower bounds and torch may move while torchvision
 # stays put — an ABI mismatch at import (#1357). The pins carry no local
-# segment, so they match the base image's +cu128 / +rocm6.4 builds rather than
+# segment, so they match the base image's +cu128 / +rocm7.x builds rather than
 # replacing them.
+# Match CI retry/timeout resilience for direct-URL wheels (e.g. en-core-web-sm).
+ENV UV_HTTP_TIMEOUT=120
+ENV UV_HTTP_RETRIES=5
 RUN uv pip install --python "$(command -v python3)" --no-cache \
     --constraint deploy/torch-constraints.txt .
 

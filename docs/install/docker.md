@@ -1,4 +1,14 @@
-# VoiceStudio — Install with Docker
+# SpeechNexa — Install with Docker
+
+> **SpeechNexa source builds:** Use [`deploy/Dockerfile`](../../deploy/Dockerfile)
+> and [`deploy/docker-compose.yml`](../../deploy/docker-compose.yml) to build
+> `speechnexa:local` directly from this repository (PyTorch 2.10.0 / CUDA 12.8
+> runtime base, Bun 1.5.0 web build, pinned `uv 0.14.0`). Copy `.env.example` to
+> `.env`, set `OMNIVOICE_API_KEY`, and run
+> `docker compose --env-file .env -f deploy/docker-compose.yml --profile gpu up --build`
+> (or `--profile cpu` / `--profile rocm`). The upstream `ghcr.io/debpalash/voicestudio`
+> references further below are inherited documentation for the upstream project;
+> SpeechNexa Docker registry publishing remains disabled.
 
 For headless servers, dedicated GPUs, or "I want one command" deployments.
 The docker image bundles the backend; the UI is served over HTTP and you open
