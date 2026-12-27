@@ -33,3 +33,14 @@ def test_docker_entrypoint_preserves_explicit_uvicorn_options(monkeypatch, tmp_p
     command = [b"python3", b"-m", b"uvicorn", b"backend.main:app", b"--port", b"8080"]
     (process / "cmdline").write_bytes(b"\0".join(command) + b"\0")
     assert docker_entrypoint.serving_port(proc_root) == 8080
+
+
+def test_dockerfile_persists_app_data_inside_declared_volume() -> None:
+    """Plain `docker run` must store DB, voices, and outputs in the VOLUME."""
+    from pathlib import Path
+
+    dockerfile = (Path(__file__).resolve().parents[1] / "deploy" / "Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    assert 'VOLUME ["/app/omnivoice_data"]' in dockerfile
+    assert "ENV OMNIVOICE_DATA_DIR=/app/omnivoice_data" in dockerfile

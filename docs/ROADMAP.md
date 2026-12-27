@@ -1,3 +1,27 @@
+# SpeechNexa Roadmap
+
+**Updated:** 2026-12-27 · Active desktop/web UI: **Electron** (`electron/`). Tauri is removed.
+
+For exact test evidence, security alert counts, and platform limitations, use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) — that file is the source of truth for what is verified today.
+
+## Flagship priorities (SpeechNexa)
+
+| Priority | Track | Goal | Status |
+| --- | --- | --- | --- |
+| P0 | **Synced Docker & Runtime** | Align `deploy/Dockerfile` to PyTorch 2.10.0 CUDA 12.8, lockstep Bun 1.5.0 and `uv 0.14.0`, provide `.env.example`, build local Compose profiles (`speechnexa:local`) | In progress on `chore/stack-audit-and-docker-setup` |
+| P0 | **Core Bug Fixes** | Fix broken module-level `property` alias in `backend/api/http_client.py` with regression test | Implemented on `chore/stack-audit-and-docker-setup` |
+| P1 | **Windows / Linux / CUDA Golden Path** | Verify KittenTTS, OmniVoice zero-shot cloning, and a 1-min dub end-to-end on NVIDIA CUDA (RTX 4060 8 GB) with VRAM/RTF benchmarks | Next |
+| P1 | **Lightweight CPU Docker Profile** | Optional slim CPU/ONNX image (KittenTTS + Sherpa + FastAPI) for fast startup without multi-GB CUDA wheels | Planned |
+| P1 | **Modularize Monoliths** | Split `tts_backend.py` (4.5k lines), `asr_backend.py` (4.2k lines), `model_manager.py` (4.8k lines), and `dub-page.tsx` (3.1k lines) into focused modules | Planned |
+| P2 | **Security & License Hygiene** | Complete CodeQL inventory/remediation, resolve remaining lockfile advisories as compatible patches land, replace `backend/assets/samples/` media marked `NOASSERTION` | Ongoing |
+| P2 | **Honest Job Lifecycle** | Track model-prewarm state under the job ID before synthesis starts; clearly expose restart behavior | Planned |
+
+---
+
+## Inherited upstream roadmap archive (historical reference)
+
+> The section below is preserved from the imported upstream VoiceStudio documentation (`2026-04-21`). References to Tauri, `App.jsx`, or upstream benchmarks describe historical upstream history, not current SpeechNexa acceptance-test status.
+
 # VoiceStudio — Road to World-Class
 
 **Last updated:** 2026-04-21 · **Current phase:** Phases 0–4 complete. Remaining work sits in Design / Performance / Quality tracks + the Phase 4 eval sprint. · **Resourcing:** 1 FTE + ad-hoc

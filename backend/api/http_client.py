@@ -11,7 +11,14 @@ per request.
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import httpx
+
+__all__ = ["close_http_client", "get_http_client", "http"]
+
+if TYPE_CHECKING:
+    http: httpx.AsyncClient
 
 # Singleton — created lazily, shared across all async endpoints.
 _client: httpx.AsyncClient | None = None
@@ -42,5 +49,8 @@ async def close_http_client() -> None:
         _client = None
 
 
-# Convenience alias
-http = property(lambda self: get_http_client())
+def __getattr__(name: str) -> httpx.AsyncClient:
+    """Expose ``http`` lazily (a module-level ``property`` returns a descriptor)."""
+    if name == "http":
+        return get_http_client()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

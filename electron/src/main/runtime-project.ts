@@ -23,7 +23,7 @@ const SOURCES = [
   'README.md',
   'LICENSE',
 ];
-export const UV_VERSION = '0.12.13';
+export const UV_VERSION = '0.14.0';
 export const CUDNN8_COMPAT_PIN = 'nvidia-cudnn-cu12==8.9.7.29';
 export const ROCM_TORCH_INDEX = 'https://download.pytorch.org/whl/rocm7.1';
 export const ROCM_TORCH_PINS = [
